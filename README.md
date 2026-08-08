@@ -522,4 +522,5 @@ MIT &copy; 2026 [Karyakarta Labs, Inc](https://karyakarta.ing)
   <sub>Open source under MIT. Built for people who want to get work done, not babysit agents.</sub>
 </p>
 #   K a r y a k a r t a  
+ #   K a r y a k a r t a  
  
