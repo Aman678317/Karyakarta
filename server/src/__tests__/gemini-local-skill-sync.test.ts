@@ -1,0 +1,50 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  listGeminiSkills,
+  syncGeminiSkills,
+} from "@karyakarta/adapter-gemini-local/server";
+
+async function makeTempDir(prefix: string): Promise<string> {
+  return fs.mkdtemp(path.join(os.tmpdir(), prefix));
+}
+
+describe("gemini local skill sync", () => {
+  const karyakartaKey = "karyakarta/karyakarta/karyakarta";
+  const cleanupDirs = new Set<string>();
+
+  afterEach(async () => {
+    await Promise.all(Array.from(cleanupDirs).map((dir) => fs.rm(dir, { recursive: true, force: true })));
+    cleanupDirs.clear();
+  });
+
+  it("reports configured Karyakarta skills and installs them into the Gemini skills home", async () => {
+    const home = await makeTempDir("karyakarta-gemini-skill-sync-");
+    cleanupDirs.add(home);
+
+    const ctx = {
+      agentId: "agent-1",
+      companyId: "company-1",
+      adapterType: "gemini_local",
+      config: {
+        env: {
+          HOME: home,
+        },
+        karyakartaSkillSync: {
+          desiredSkills: [karyakartaKey],
+        },
+      },
+    } as const;
+
+    const before = await listGeminiSkills(ctx);
+    expect(before.mode).toBe("persistent");
+    expect(before.desiredSkills).toContain(karyakartaKey);
+    expect(before.entries.find((entry) => entry.key === karyakartaKey)?.state).toBe("missing");
+
+    const after = await syncGeminiSkills(ctx, [karyakartaKey]);
+    expect(after.entries.find((entry) => entry.key === karyakartaKey)?.state).toBe("installed");
+    expect((await fs.lstat(path.join(home, ".gemini", "skills", "karyakarta"))).isSymbolicLink()).toBe(true);
+  });
+});

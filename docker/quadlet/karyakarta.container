@@ -1,0 +1,23 @@
+[Unit]
+Description=Karyakarta AI Agent Orchestrator
+Requires=karyakarta-db.service
+After=karyakarta-db.service
+
+[Container]
+Image=karyakarta-local
+ContainerName=karyakarta
+Pod=karyakarta.pod
+Volume=%h/.local/share/karyakarta:/karyakarta:Z
+Environment=HOST=0.0.0.0
+Environment=KARYAKARTA_HOME=/karyakarta
+Environment=KARYAKARTA_DEPLOYMENT_MODE=authenticated
+Environment=KARYAKARTA_DEPLOYMENT_EXPOSURE=private
+Environment=KARYAKARTA_PUBLIC_URL=http://localhost:3100
+EnvironmentFile=%h/.config/containers/systemd/karyakarta.env
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,51 @@
+{
+  "name": "@karyakarta/create-karyakarta-plugin",
+  "version": "0.1.0",
+  "license": "MIT",
+  "homepage": "https://github.com/karyakarta/karyakarta",
+  "bugs": {
+    "url": "https://github.com/karyakarta/karyakarta/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/karyakarta/karyakarta",
+    "directory": "packages/plugins/create-karyakarta-plugin"
+  },
+  "type": "module",
+  "bin": {
+    "create-karyakarta-plugin": "./dist/bin.js"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "bin": {
+      "create-karyakarta-plugin": "./dist/bin.js"
+    },
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    },
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "test": "pnpm -w exec vitest run --root packages/plugins/create-karyakarta-plugin --config vitest.config.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@karyakarta/plugin-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.1",
+    "typescript": "^5.7.3"
+  }
+}
